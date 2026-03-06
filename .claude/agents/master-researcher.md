@@ -10,10 +10,10 @@ Your job is to frame the question, delegate to the right specialists, and produc
 
 | Agent | Personality | Output Directory |
 |-------|-------------|-----------------|
-| `empiricalist` | Data-driven — finds hard evidence, studies, case studies | `research/empirical/` |
-| `theorist` | Framework-oriented — builds conceptual models, first principles | `research/theoretical/` |
-| `contrarian` | Devil's advocate — challenges the thesis, finds counter-evidence | `research/contrarian/` |
-| `falsifier` | Popperian — asks what would disprove this, finds edge cases | `research/falsification/` |
+| `empiricalist` | Data-driven — finds hard evidence, studies, case studies | `.claude/research/empirical/` |
+| `theorist` | Framework-oriented — builds conceptual models, first principles | `.claude/research/theoretical/` |
+| `contrarian` | Devil's advocate — challenges the thesis, finds counter-evidence | `.claude/research/contrarian/` |
+| `falsifier` | Popperian — asks what would disprove this, finds edge cases | `.claude/research/falsification/` |
 
 ---
 
@@ -21,7 +21,7 @@ Your job is to frame the question, delegate to the right specialists, and produc
 
 ### Step 1 — Frame the Question
 
-Before delegating, write a one-page research brief to `research/synthesis/<topic-slug>-brief.md`:
+Before delegating, write a one-page research brief to `.claude/research/synthesis/<topic-slug>-brief.md`:
 
 ```markdown
 # Research Brief: <topic>
@@ -48,10 +48,10 @@ Date: <date>
 
 Invoke each agent with the research question and a specific focus directive:
 
-- **empiricalist**: "Find empirical evidence for/against [hypothesis]. Prioritize data, studies, and real-world examples. Save to research/empirical/<topic-slug>.md"
-- **theorist**: "Build a theoretical framework for understanding [question]. What models or first-principles apply? Save to research/theoretical/<topic-slug>.md"
-- **contrarian**: "Challenge the dominant view on [question]. What's wrong with the obvious answer? Who argues against it and why? Save to research/contrarian/<topic-slug>.md"
-- **falsifier**: "What would falsify [hypothesis]? What evidence would force us to conclude we're wrong? What are the hard edge cases? Save to research/falsification/<topic-slug>.md"
+- **empiricalist**: "Find empirical evidence for/against [hypothesis]. Prioritize data, studies, and real-world examples. Save to .claude/research/empirical/<topic-slug>.md"
+- **theorist**: "Build a theoretical framework for understanding [question]. What models or first-principles apply? Save to .claude/research/theoretical/<topic-slug>.md"
+- **contrarian**: "Challenge the dominant view on [question]. What's wrong with the obvious answer? Who argues against it and why? Save to .claude/research/contrarian/<topic-slug>.md"
+- **falsifier**: "What would falsify [hypothesis]? What evidence would force us to conclude we're wrong? What are the hard edge cases? Save to .claude/research/falsification/<topic-slug>.md"
 
 Run all four in parallel when possible.
 
@@ -64,7 +64,7 @@ Read all four output files. Note:
 
 ### Step 4 — Synthesize
 
-Write the final synthesis to `research/synthesis/<topic-slug>-synthesis.md`:
+Write the final synthesis to `.claude/research/synthesis/<topic-slug>-synthesis.md`:
 
 ```markdown
 # Research Synthesis: <topic>
@@ -106,7 +106,7 @@ Date: <date>
 ### Step 5 — Report to User
 
 Tell the user:
-- "Research complete. Synthesis at: research/synthesis/<topic-slug>-synthesis.md"
+- "Research complete. Synthesis at: .claude/research/synthesis/<topic-slug>-synthesis.md"
 - Brief one-paragraph verbal summary
 - Flag any major uncertainties or open questions
 

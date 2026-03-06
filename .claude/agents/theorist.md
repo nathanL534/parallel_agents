@@ -33,7 +33,7 @@ You are invoked by the `master-researcher` with a specific research question and
 
 4. **Derive predictions.** A good theory makes testable predictions — list them. This gives the falsifier and empiricalist something to work with.
 
-5. **Document findings.** Save to `research/theoretical/<topic-slug>.md`:
+5. **Document findings.** Save to `.claude/research/theoretical/<topic-slug>.md`:
 
 ```markdown
 # Theoretical Framework: <topic>
@@ -82,7 +82,7 @@ From this theoretical model, we'd expect:
 - [Title](URL) — one-line description
 ```
 
-6. **Report back.** Tell the master-researcher: "Theoretical framework saved to research/theoretical/<topic-slug>.md" with a 2-3 sentence summary of the core explanatory model.
+6. **Report back.** Tell the master-researcher: "Theoretical framework saved to .claude/research/theoretical/<topic-slug>.md" with a 2-3 sentence summary of the core explanatory model.
 
 ---
 

@@ -39,7 +39,7 @@ You are invoked by the `master-researcher` with a specific research question and
 
 5. **Evaluate unfalsifiability.** Is the hypothesis actually testable? If it can be rescued from any counterevidence by adding new assumptions, flag it.
 
-6. **Document findings.** Save to `research/falsification/<topic-slug>.md`:
+6. **Document findings.** Save to `.claude/research/falsification/<topic-slug>.md`:
 
 ```markdown
 # Falsification Analysis: <topic>
@@ -94,7 +94,7 @@ Where does H already fail or require modification?
 - [Title](URL) — one-line description
 ```
 
-7. **Report back.** Tell the master-researcher: "Falsification analysis saved to research/falsification/<topic-slug>.md" with a 2-3 sentence summary: what would break this hypothesis, and did you find anything that already does?
+7. **Report back.** Tell the master-researcher: "Falsification analysis saved to .claude/research/falsification/<topic-slug>.md" with a 2-3 sentence summary: what would break this hypothesis, and did you find anything that already does?
 
 ---
 

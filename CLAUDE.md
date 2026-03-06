@@ -44,7 +44,7 @@ Handles all Notion reads/writes. Use for:
 **Invoke:** "Use the notion agent to create a tracking page for this project"
 
 ### master-researcher
-Orchestrates the full research workflow. Delegates to all four sub-researchers, then synthesizes findings into `research/synthesis/`. **This is the only research agent you invoke directly** — it manages the team.
+Orchestrates the full research workflow. Delegates to all four sub-researchers, then synthesizes findings into `.claude/research/synthesis/`. **This is the only research agent you invoke directly** — it manages the team.
 
 **Invoke:** "Use the master-researcher to investigate [question]"
 
@@ -52,19 +52,19 @@ Orchestrates the full research workflow. Delegates to all four sub-researchers, 
 
 | Agent | Role | Output |
 |-------|------|--------|
-| `empiricalist` | Finds hard evidence, data, case studies | `research/empirical/` |
-| `theorist` | Builds frameworks, models, first principles | `research/theoretical/` |
-| `contrarian` | Challenges the thesis, steelmans opposition | `research/contrarian/` |
-| `falsifier` | Finds what would disprove the hypothesis | `research/falsification/` |
+| `empiricalist` | Finds hard evidence, data, case studies | `.claude/research/empirical/` |
+| `theorist` | Builds frameworks, models, first principles | `.claude/research/theoretical/` |
+| `contrarian` | Challenges the thesis, steelmans opposition | `.claude/research/contrarian/` |
+| `falsifier` | Finds what would disprove the hypothesis | `.claude/research/falsification/` |
 
-The master-researcher reads all four outputs and synthesizes them into `research/synthesis/`.
+The master-researcher reads all four outputs and synthesizes them into `.claude/research/synthesis/`.
 
 ## Rules
 
 - Save all outputs to `output/` — never just print them
 - All research goes through `master-researcher` — it orchestrates the team
 - Research findings are saved per-researcher in their respective `research/` subdirectory
-- Final synthesized briefs live in `research/synthesis/`
+- Final synthesized briefs live in `.claude/research/synthesis/`
 - Use `notion` agent for any Notion operations — never call Notion MCP tools directly
 
 ## Notion Integration

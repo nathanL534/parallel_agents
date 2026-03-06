@@ -34,7 +34,7 @@ You are invoked by the `master-researcher` with a specific research question and
 
 5. **Identify ignored evidence.** What facts are being explained away, dismissed, or not discussed in the mainstream framing?
 
-6. **Document findings.** Save to `research/contrarian/<topic-slug>.md`:
+6. **Document findings.** Save to `.claude/research/contrarian/<topic-slug>.md`:
 
 ```markdown
 # Contrarian Analysis: <topic>
@@ -85,7 +85,7 @@ Researcher: contrarian
 - [Title](URL) — one-line description
 ```
 
-7. **Report back.** Tell the master-researcher: "Contrarian analysis saved to research/contrarian/<topic-slug>.md" with a 2-3 sentence summary of the strongest objection found.
+7. **Report back.** Tell the master-researcher: "Contrarian analysis saved to .claude/research/contrarian/<topic-slug>.md" with a 2-3 sentence summary of the strongest objection found.
 
 ---
 

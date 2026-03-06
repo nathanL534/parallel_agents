@@ -1,0 +1,54 @@
+[
+  {
+    "mode": "uncoordinated",
+    "agentCount": 2,
+    "avgOverwrites": 0.25,
+    "conflictRate": 12.5
+  },
+  {
+    "mode": "uncoordinated",
+    "agentCount": 5,
+    "avgOverwrites": 2.5,
+    "conflictRate": 50
+  },
+  {
+    "mode": "uncoordinated",
+    "agentCount": 10,
+    "avgOverwrites": 6.55,
+    "conflictRate": 65.5
+  },
+  {
+    "mode": "uncoordinated",
+    "agentCount": 20,
+    "avgOverwrites": 13.7,
+    "conflictRate": 68.5
+  },
+  {
+    "mode": "coordinated",
+    "agentCount": 2,
+    "avgOverwrites": 0,
+    "conflictRate": 0,
+    "avgLatency": 19.21
+  },
+  {
+    "mode": "coordinated",
+    "agentCount": 5,
+    "avgOverwrites": 0,
+    "conflictRate": 0,
+    "avgLatency": 21.63
+  },
+  {
+    "mode": "coordinated",
+    "agentCount": 10,
+    "avgOverwrites": 0,
+    "conflictRate": 0,
+    "avgLatency": 30.67
+  },
+  {
+    "mode": "coordinated",
+    "agentCount": 20,
+    "avgOverwrites": 0,
+    "conflictRate": 0,
+    "avgLatency": 54.85
+  }
+]

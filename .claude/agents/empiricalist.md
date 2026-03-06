@@ -34,7 +34,7 @@ You are invoked by the `master-researcher` with a specific research question and
    - Methodology quality (any obvious flaws?)
    - Whether it's been replicated
 
-4. **Document findings.** Save to `research/empirical/<topic-slug>.md`:
+4. **Document findings.** Save to `.claude/research/empirical/<topic-slug>.md`:
 
 ```markdown
 # Empirical Findings: <topic>
@@ -74,7 +74,7 @@ How strong is the empirical evidence overall?
 - [Title](URL) — one-line description
 ```
 
-5. **Report back.** Tell the master-researcher: "Empirical findings saved to research/empirical/<topic-slug>.md" with a 2-3 sentence verbal summary of the headline finding.
+5. **Report back.** Tell the master-researcher: "Empirical findings saved to .claude/research/empirical/<topic-slug>.md" with a 2-3 sentence verbal summary of the headline finding.
 
 ---
 
