@@ -1,0 +1,26 @@
+.DS_Store
+.env
+*.log
+node_modules/
+
+# Harness metadata
+harness.project.json
+
+# Notion link (project-specific, not committed)
+.notion/
+
+# === Harness Fuel (local-only data, never committed) ===
+# Local source data (notes, files, inputs)
+data/
+# Generated outputs and artifacts
+output/
+# Empiricalist findings — data, evidence, case studies
+research/empirical/
+# Theorist findings — frameworks, models, first principles
+research/theoretical/
+# Contrarian findings — counter-evidence, alternative views
+research/contrarian/
+# Falsifier findings — what would disprove this?
+research/falsification/
+# Master researcher synthesis — final briefs across all perspectives
+research/synthesis/
