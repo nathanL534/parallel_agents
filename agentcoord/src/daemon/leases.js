@@ -41,6 +41,12 @@ function conflictingLeases(files) {
   });
 }
 
+function getActiveLeases() {
+  return db
+    .prepare('SELECT * FROM leases WHERE released = 0 AND expires_at > ? ORDER BY acquired_at ASC')
+    .all(Date.now());
+}
+
 function claimFiles({ files, agent, ttlSeconds = 60 }) {
   const conflicts = conflictingLeases(files);
 
@@ -87,4 +93,11 @@ function prewriteCheck({ files }) {
   };
 }
 
-export { claimFiles, heartbeat, releaseFiles, prewriteCheck };
+function expireStaleLeases() {
+  const { changes } = db
+    .prepare('UPDATE leases SET released = 1 WHERE released = 0 AND expires_at < ?')
+    .run(Date.now());
+  return changes;
+}
+
+export { claimFiles, heartbeat, releaseFiles, prewriteCheck, getActiveLeases, expireStaleLeases };

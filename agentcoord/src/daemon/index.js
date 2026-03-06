@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { claimFiles, heartbeat, releaseFiles, prewriteCheck } from './leases.js';
+import { claimFiles, heartbeat, releaseFiles, prewriteCheck, getActiveLeases, expireStaleLeases } from './leases.js';
 import { createTask, updateTask, getTaskPlan, getTask } from './tasks.js';
 import { startHttpServer } from '../http/index.js';
 
@@ -19,6 +19,7 @@ function startDaemon() {
     prewrite_check: prewriteCheck,
     heartbeat,
     get_task_plan: getTaskPlan,
+    get_active_leases: getActiveLeases,
     create_task: createTask,
     update_task: updateTask,
     get_task: getTask,
@@ -71,6 +72,11 @@ function startDaemon() {
       }
     });
   });
+
+  setInterval(() => {
+    const expired = expireStaleLeases();
+    if (expired > 0) console.log(`agentcoord: expired ${expired} stale lease(s)`);
+  }, 30_000);
 
   server.listen(SOCKET_PATH, () => {
     startHttpServer();

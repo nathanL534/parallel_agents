@@ -2,6 +2,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
 
 const tools = [
   {
@@ -129,8 +130,19 @@ async function handleTool(name, params = {}) {
     return callCoordinator(name, params);
   }
 
-  if (name === 'spawn_worker' || name === 'worker_status') {
-    return { ok: true, message: 'not yet implemented' };
+  if (name === 'spawn_worker') {
+    const { task_id, prompt } = params;
+    const child = spawn('codex', ['exec', '--full-auto', prompt], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    child.unref();
+    await callCoordinator('update_task', { id: task_id, status: 'in_progress' });
+    return { ok: true, pid: child.pid };
+  }
+
+  if (name === 'worker_status') {
+    return callCoordinator('get_active_leases', {});
   }
 
   throw new Error(`Unknown tool: ${name}`);

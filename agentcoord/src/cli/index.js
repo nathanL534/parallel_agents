@@ -35,6 +35,24 @@ function cmdInit() {
 
   fs.writeFileSync(`${mcpPath}`, `${JSON.stringify(mcpConfig, null, 2)}\n`, 'utf8');
 
+  if (process.platform === 'linux') {
+    const systemdDir = path.join(os.homedir(), '.config', 'systemd', 'user');
+    fs.mkdirSync(systemdDir, { recursive: true });
+    const servicePath = path.join(systemdDir, 'agentcoord.service');
+    const service = `[Unit]
+Description=agentcoord coordination daemon
+
+[Service]
+ExecStart=agentcoord start
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+`;
+    fs.writeFileSync(servicePath, service, 'utf8');
+    console.log('Run: systemctl --user enable --now agentcoord');
+  }
+
   if (process.platform === 'darwin') {
     const launchAgentsDir = path.join(os.homedir(), 'Library', 'LaunchAgents');
     const plistPath = path.join(launchAgentsDir, 'com.agentcoord.daemon.plist');
@@ -86,75 +104,182 @@ function cmdStart() {
   console.log('agentcoord daemon started');
 }
 
-function printTaskTable(tasks) {
-  const rows = tasks.map((task) => ({
-    id: String(task?.id ?? ''),
-    title: String(task?.title ?? ''),
-    status: String(task?.status ?? ''),
-  }));
+function printTable(rows, columns) {
+  const widths = {};
 
-  const headers = { id: 'id', title: 'title', status: 'status' };
-  const widths = {
-    id: headers.id.length,
-    title: headers.title.length,
-    status: headers.status.length,
-  };
-
-  for (const row of rows) {
-    widths.id = Math.max(widths.id, row.id.length);
-    widths.title = Math.max(widths.title, row.title.length);
-    widths.status = Math.max(widths.status, row.status.length);
+  for (const column of columns) {
+    widths[column.key] = column.header.length;
   }
 
-  const headerLine = `${headers.id.padEnd(widths.id)}  ${headers.title.padEnd(widths.title)}  ${headers.status.padEnd(widths.status)}`;
-  const dividerLine = `${'-'.repeat(widths.id)}  ${'-'.repeat(widths.title)}  ${'-'.repeat(widths.status)}`;
+  for (const row of rows) {
+    for (const column of columns) {
+      widths[column.key] = Math.max(widths[column.key], String(row[column.key] ?? '').length);
+    }
+  }
+
+  const headerLine = columns
+    .map((column) => column.header.padEnd(widths[column.key]))
+    .join('  ');
+  const dividerLine = columns
+    .map((column) => '-'.repeat(widths[column.key]))
+    .join('  ');
 
   console.log(headerLine);
   console.log(dividerLine);
 
   for (const row of rows) {
-    console.log(
-      `${row.id.padEnd(widths.id)}  ${row.title.padEnd(widths.title)}  ${row.status.padEnd(widths.status)}`
-    );
+    const line = columns
+      .map((column) => String(row[column.key] ?? '').padEnd(widths[column.key]))
+      .join('  ');
+    console.log(line);
   }
+}
+
+function formatLeaseFiles(files) {
+  if (Array.isArray(files)) {
+    return files.join(', ');
+  }
+
+  if (typeof files === 'string') {
+    try {
+      const parsed = JSON.parse(files);
+      if (Array.isArray(parsed)) {
+        return parsed.join(', ');
+      }
+      return files;
+    } catch {
+      return files;
+    }
+  }
+
+  return '';
 }
 
 function cmdStatus() {
   const socketPath = path.join(os.homedir(), '.agentcoord', 'coord.sock');
   const client = net.createConnection(socketPath);
   let buffer = '';
+  let done = false;
+
+  const responses = {
+    get_task_plan: null,
+    get_active_leases: null,
+  };
+
+  function printAndExit() {
+    if (done) {
+      return;
+    }
+
+    const tasks = Array.isArray(responses.get_task_plan) ? responses.get_task_plan : [];
+    const leases = Array.isArray(responses.get_active_leases) ? responses.get_active_leases : [];
+
+    console.log('ACTIVE LEASES');
+    if (leases.length === 0) {
+      console.log('No active leases');
+    } else {
+      const now = Date.now();
+      const leaseRows = leases.map((lease) => ({
+        agent: String(lease?.agent ?? ''),
+        files: formatLeaseFiles(lease?.files),
+        expires_in: String(Math.max(0, Math.ceil((Number(lease?.expires_at ?? 0) - now) / 1000))),
+      }));
+
+      printTable(leaseRows, [
+        { key: 'agent', header: 'agent' },
+        { key: 'files', header: 'files' },
+        { key: 'expires_in', header: 'expires_in' },
+      ]);
+    }
+
+    console.log('');
+    console.log('TASKS');
+    if (tasks.length === 0) {
+      console.log('No tasks');
+    } else {
+      const taskRows = tasks.map((task) => ({
+        id: String(task?.id ?? ''),
+        title: String(task?.title ?? ''),
+        status: String(task?.status ?? ''),
+      }));
+
+      printTable(taskRows, [
+        { key: 'id', header: 'id' },
+        { key: 'title', header: 'title' },
+        { key: 'status', header: 'status' },
+      ]);
+    }
+
+    done = true;
+    client.end();
+  }
 
   client.on('connect', () => {
-    const payload = {
+    const taskPayload = {
       method: 'get_task_plan',
       params: {},
-      id: 'agentcoord-cli-status',
+      id: 'agentcoord-cli-status-tasks',
     };
-    client.write(`${JSON.stringify(payload)}\n`);
+    const leasePayload = {
+      method: 'get_active_leases',
+      params: {},
+      id: 'agentcoord-cli-status-leases',
+    };
+
+    client.write(`${JSON.stringify(taskPayload)}\n`);
+    client.write(`${JSON.stringify(leasePayload)}\n`);
   });
 
   client.on('data', (chunk) => {
     buffer += chunk.toString('utf8');
-    const newlineIndex = buffer.indexOf('\n');
 
-    if (newlineIndex === -1) {
-      return;
-    }
+    let newlineIndex = buffer.indexOf('\n');
+    while (newlineIndex !== -1) {
+      const line = buffer.slice(0, newlineIndex).trim();
+      buffer = buffer.slice(newlineIndex + 1);
 
-    const line = buffer.slice(0, newlineIndex);
-    client.end();
+      if (!line) {
+        newlineIndex = buffer.indexOf('\n');
+        continue;
+      }
 
-    try {
-      const message = JSON.parse(line);
-      const tasks = Array.isArray(message?.result) ? message.result : [];
-      printTaskTable(tasks);
-    } catch {
-      console.log('Daemon not running. Run: agentcoord start');
+      try {
+        const message = JSON.parse(line);
+        if (message.id === 'agentcoord-cli-status-tasks') {
+          responses.get_task_plan = message.error
+            ? []
+            : Array.isArray(message.result)
+              ? message.result
+              : [];
+        }
+        if (message.id === 'agentcoord-cli-status-leases') {
+          responses.get_active_leases = message.error
+            ? []
+            : Array.isArray(message.result)
+              ? message.result
+              : [];
+        }
+      } catch {
+        console.log('Daemon not running. Run: agentcoord start');
+        done = true;
+        client.end();
+        return;
+      }
+
+      if (responses.get_task_plan !== null && responses.get_active_leases !== null) {
+        printAndExit();
+        return;
+      }
+
+      newlineIndex = buffer.indexOf('\n');
     }
   });
 
   client.on('error', () => {
-    console.log('Daemon not running. Run: agentcoord start');
+    if (!done) {
+      done = true;
+      console.log('Daemon not running. Run: agentcoord start');
+    }
   });
 }
 
