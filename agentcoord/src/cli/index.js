@@ -35,6 +35,20 @@ function cmdInit() {
 
   fs.writeFileSync(`${mcpPath}`, `${JSON.stringify(mcpConfig, null, 2)}\n`, 'utf8');
 
+  // Copy Claude agent files into .claude/agents/
+  const agentsDir = path.join(process.cwd(), '.claude', 'agents');
+  fs.mkdirSync(agentsDir, { recursive: true });
+  const agentFiles = ['planner.md', 'spawn-workers.md'];
+  const agentSourceDir = new URL('../../agents/', import.meta.url);
+  for (const file of agentFiles) {
+    const src = new URL(file, agentSourceDir);
+    const dest = path.join(agentsDir, file);
+    if (!fs.existsSync(dest)) {
+      fs.copyFileSync(src, dest);
+    }
+  }
+  console.log('Agent files written to .claude/agents/ (planner, spawn-workers)');
+
   if (process.platform === 'linux') {
     const systemdDir = path.join(os.homedir(), '.config', 'systemd', 'user');
     fs.mkdirSync(systemdDir, { recursive: true });
